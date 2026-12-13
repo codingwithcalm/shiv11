@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon Easy Ship Profit Calculator</title>
+<style>
+  :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color:#172033; background:#f3f6fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:34px 16px 48px; background:radial-gradient(circle at 12% 0%, rgba(255,190,70,.18), transparent 27%),radial-gradient(circle at 92% 12%, rgba(46,116,181,.13), transparent 26%),#f3f6fb; }
+  .wrap { max-width:1060px; margin:0 auto; animation:pageIn .7s cubic-bezier(.2,.75,.25,1) both; }
+  @keyframes pageIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes softFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+  @keyframes glowPulse { 0%,100% { box-shadow:0 12px 34px rgba(21,42,75,.08); } 50% { box-shadow:0 16px 42px rgba(21,42,75,.13); } }
+  .brandbar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:22px; padding:18px 22px; color:#fff; border-radius:20px; background:linear-gradient(112deg,#17263d 0%,#243c5c 58%,#354e6d 100%); box-shadow:0 14px 34px rgba(20,39,65,.18); position:relative; overflow:hidden; }
+  .brandbar:after { content:""; position:absolute; width:260px; height:260px; border:1px solid rgba(255,255,255,.10); border-radius:50%; right:8%; top:-175px; box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 52px rgba(255,255,255,.02); }
+  .brand-lockup { display:flex; align-items:center; gap:13px; position:relative; z-index:1; }
+  .brand-mark { width:48px; height:48px; display:grid; place-items:center; border-radius:14px; color:#1d2d44; background:linear-gradient(145deg,#ffd477,#f3a928); font-size:17px; font-weight:900; letter-spacing:-1px; box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 14px rgba(0,0,0,.15); }
+  .brand-name { font-size:16px; font-weight:850; letter-spacing:1.5px; line-height:1.2; }
+  .brand-caption { margin-top:4px; color:#c5d2e2; font-size:10px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; }
+  .brand-context { z-index:1; text-align:right; }
+  .brand-context strong { display:block; font-size:13px; letter-spacing:.3px; }
+  .brand-context span { display:block; color:#c5d2e2; font-size:11px; margin-top:4px; }
+  .hero { margin:0 0 22px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:7px; color:#8a5700; background:#fff3d7; border:1px solid #f5dfad; padding:6px 10px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; margin-bottom:11px; }
+  .eyebrow:before { content:""; width:6px; height:6px; background:#f2a900; border-radius:50%; box-shadow:0 0 0 4px rgba(242,169,0,.15); }
+  h1 { font-size:clamp(27px,4vw,36px); letter-spacing:-1.15px; margin:0 0 8px; color:#17263d; }
+  h1 { font-size:clamp(24px,4vw,32px); margin:0 0 8px; }
+  .sub { color:#64748b; margin:0; line-height:1.6; max-width:720px; font-size:14px; }
+  .layout { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+  .card { background:rgba(255,255,255,.92); border:1px solid rgba(220,228,239,.95); border-radius:19px; padding:24px; box-shadow:0 8px 28px rgba(15,35,65,.055); backdrop-filter:blur(8px); transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+  .card:hover { transform:translateY(-3px); box-shadow:0 15px 34px rgba(15,35,65,.09); border-color:#d2deec; }
+  h2 { font-size:18px; letter-spacing:-.25px; margin:0 0 18px; color:#20334d; }
+  .field { margin-bottom:15px; }
+  label { display:flex; align-items:center; gap:7px; font-weight:650; font-size:14px; margin-bottom:7px; }
+  input { width:100%; border:1px solid #d6deea; border-radius:11px; padding:12px 13px; font:inherit; font-size:15px; outline:none; background:#fbfcfe; color:#172033; transition:border-color .2s ease,box-shadow .2s ease,background .2s ease,transform .2s ease; }
+  input::placeholder { color:#a1adbd; }
+  input:focus { border-color:#e4a52d; background:#fff; box-shadow:0 0 0 4px rgba(244,177,55,.16); transform:translateY(-1px); }
+  .hint { color:#64748b; font-size:12px; margin-top:5px; }
+  .tip { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:#e8eef9; color:#2456a6; font-size:12px; font-weight:800; cursor:help; position:relative; flex:0 0 auto; }
+  .tip .bubble { display:none; position:absolute; z-index:5; left:50%; bottom:calc(100% + 9px); transform:translateX(-50%); width:260px; padding:11px 12px; border-radius:9px; background:#172033; color:#fff; font-size:12px; font-weight:450; line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,.2); }
+  .tip:hover .bubble, .tip:focus .bubble { display:block; }
+  .weight-card { background:linear-gradient(135deg,#fff 0%,#f8fbff 100%); border:1px solid #dce7f5; border-radius:19px; padding:21px 23px; margin:20px 0 0; box-shadow:0 8px 28px rgba(15,35,65,.055); animation:pageIn .8s .1s both; }
+  .weight-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .weight-metric { background:#fff; border:1px solid #e5ebf3; border-radius:13px; padding:15px; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+  .weight-metric:hover { transform:translateY(-3px); border-color:#f0c56c; box-shadow:0 8px 18px rgba(32,51,77,.07); }
+  .weight-metric .metric-label { display:flex; align-items:center; gap:7px; color:#64748b; font-size:13px; margin-bottom:7px; }
+  .weight-metric strong { display:block; font-size:21px; font-variant-numeric:tabular-nums; }
+  .result-line { display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid #edf0f5; font-size:14px; }
+  .result-line strong { font-variant-numeric:tabular-nums; text-align:right; }
+  .total { font-size:17px; font-weight:800; padding-top:15px; }
+  .profit { margin-top:17px; padding:20px; border-radius:15px; background:linear-gradient(120deg,#fff7e5 0%,#fffaf0 48%,#eef6ff 100%); border:1px solid #f1dfb8; position:relative; overflow:hidden; animation:glowPulse 5s ease-in-out infinite; }
+  .profit:after { content:"₹"; position:absolute; right:17px; top:-20px; font-size:110px; line-height:1; color:rgba(190,135,32,.07); font-weight:900; pointer-events:none; }
+  .profit small { color:#475569; display:block; margin-bottom:5px; }
+  .profit strong { font-size:32px; letter-spacing:-.8px; font-variant-numeric:tabular-nums; position:relative; z-index:1; }
+  .positive { color:#087443; } .negative { color:#b42318; }
+  .note { background:#fff8e7; border:1px solid #f4d58b; padding:12px 14px; border-radius:10px; color:#704d00; font-size:13px; line-height:1.5; margin-top:18px; }
+  .muted { color:#64748b; font-size:12px; line-height:1.5; }
+  .btn { margin-top:12px; border:0; background:#1d4ed8; color:#fff; padding:10px 14px; border-radius:9px; font:inherit; font-weight:650; cursor:pointer; }
+  .btn:hover { background:#1e40af; }
+  .product-heading { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  .product-heading h2 { margin:0; }
+  .reset-icon { width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #dbe3ef; background:#f8fafc; color:#334155; border-radius:9px; cursor:pointer; padding:0; }
+  .reset-icon:hover { background:#fff5df; border-color:#edc66f; color:#986100; transform:rotate(-35deg); }
+  .reset-icon { transition:all .25s ease; }
+  .reset-icon svg { width:17px; height:17px; }
+  .product-heading { padding-bottom:13px; border-bottom:1px solid #edf1f6; }
+  .result-line { padding:12px 0; }
+  .result-line.total { color:#1d3554; border-bottom:0; }
+  .tip { transition:transform .18s ease,background .18s ease; }
+  .tip:hover { transform:scale(1.12); background:#ffe7b2; color:#805100; }
+  .tip .bubble { font-weight:450; }
+  .note { background:linear-gradient(100deg,#fff8e9,#fffdf7); border-color:#f0dfb8; }
+  .muted { color:#718096; }
+  @media(max-width:720px){ .layout{grid-template-columns:1fr;} .weight-grid{grid-template-columns:1fr;} body{padding:18px 12px 30px;} .card{padding:18px;} .brandbar{padding:15px 16px;} .brand-context{display:none;} }
+  @media(prefers-reduced-motion:reduce){ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important;} }
+
+  /* Premium SHIV11 seller-dashboard polish */
+  body { background: radial-gradient(ellipse at 8% 4%,rgba(255,181,54,.22),transparent 31%), radial-gradient(ellipse at 96% 18%,rgba(38,91,151,.16),transparent 29%), linear-gradient(145deg,#f7f9fc 0%,#edf2f8 52%,#f8fafc 100%); }
+  .wrap { max-width:1120px; }
+  .brandbar { min-height:88px; padding:19px 25px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(112deg,#101c2e 0%,#1b304b 52%,#263f5e 100%); box-shadow:0 18px 42px rgba(15,32,54,.20); }
+  .brand-mark { width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#ffe29a,#f4ae2d 70%,#d78b16); box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 7px 18px rgba(0,0,0,.2); }
+  .brand-name { font-size:17px; letter-spacing:1.7px; }
+  .brand-context { padding:9px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);backdrop-filter:blur(8px); }
+  .hero { position:relative; padding:8px 2px 18px; }
+  .eyebrow { box-shadow:0 4px 12px rgba(175,119,18,.08); }
+  h1 { color:#14243a; letter-spacing:-1.45px; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+  .sub { font-size:14.5px; }
+  .layout { gap:22px; }
+  .card { border-radius:22px; padding:26px; box-shadow:0 12px 34px rgba(21,42,75,.065),inset 0 1px 0 rgba(255,255,255,.85); }
+  .card:first-child { background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(250,252,255,.95)); }
+  .card:last-child { background:linear-gradient(155deg,#fff 0%,#fbfcff 100%); }
+  .card:hover { transform:translateY(-4px);box-shadow:0 20px 44px rgba(21,42,75,.105); }
+  h2 { font-size:18px; letter-spacing:-.35px; }
+  .product-heading { margin-bottom:20px; }
+  .reset-icon { width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#fff,#f2f5f9);box-shadow:0 2px 6px rgba(22,42,70,.05); }
+  .reset-icon:hover { box-shadow:0 5px 13px rgba(190,133,30,.15); }
+  input { min-height:46px;border-radius:12px;background:linear-gradient(180deg,#fff,#fafbfd);box-shadow:inset 0 1px 2px rgba(15,35,65,.025); }
+  input:hover { border-color:#b9c8da;background:#fff; }
+  label { color:#34445b; }
+  .result-line { padding:13px 0;border-bottom-color:#e9eef5; }
+  .result-line strong { color:#1c2f49; }
+  .result-line.total { margin-top:4px;padding-top:17px;border-top:1px solid #e7edf5;font-size:17px; }
+  #totalFees { color:#172f4e; }
+  .profit { border-radius:18px;padding:23px;background:linear-gradient(118deg,#fff6df 0%,#fffaf0 43%,#f0f6ff 100%);border:1px solid #f0dba9;box-shadow:0 10px 26px rgba(174,126,34,.09),inset 0 1px 0 rgba(255,255,255,.9); }
+  .profit strong { font-size:36px;letter-spacing:-1.2px;text-shadow:0 2px 0 rgba(255,255,255,.7); }
+  .profit small { font-weight:750;letter-spacing:.35px;text-transform:uppercase;font-size:10px;color:#7a5a1c; }
+  .weight-card { border-radius:22px;padding:23px 25px;background:linear-gradient(120deg,#fff 0%,#f6f9fe 100%);box-shadow:0 12px 32px rgba(21,42,75,.06); }
+  .weight-card h2 { display:flex;align-items:center;gap:9px; }
+  .weight-card h2:before { content:"";display:inline-block;width:4px;height:19px;border-radius:5px;background:linear-gradient(#f6c65e,#d98d18); }
+  .weight-metric { border-radius:16px;padding:17px 18px;background:linear-gradient(145deg,#fff,#f9fbfe);box-shadow:0 4px 12px rgba(24,48,78,.035); }
+  .weight-metric strong { font-size:24px;letter-spacing:-.55px;color:#1c3554; }
+  .weight-metric:last-child { border-color:#efcf88;background:linear-gradient(145deg,#fffdf8,#fff8e9); }
+  .weight-metric:last-child strong { color:#8a5a08; }
+  .tip { box-shadow:0 1px 3px rgba(25,55,90,.08); }
+  .tip .bubble { border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(10,24,42,.24); }
+  .note { border-radius:13px;padding:14px 16px;box-shadow:0 5px 15px rgba(174,126,34,.045); }
+  @keyframes revealUp { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
+  .card:first-child { animation:revealUp .55s .08s both; }
+  .card:last-child { animation:revealUp .65s .16s both; }
+  .weight-card { animation:revealUp .7s .24s both; }
+  .result-line, .weight-metric { transition:background .2s ease,transform .2s ease; }
+  .result-line:hover { background:rgba(242,177,55,.055); }
+  .weight-metric:hover { transform:translateY(-4px) scale(1.008); }
+  .reset-icon:active { transform:scale(.94) rotate(-25deg); }
+  @media(max-width:720px) { .brandbar { min-height:74px; } .brand-name {font-size:14px;} .hero {padding-top:4px;} .card {padding:20px;} .profit strong {font-size:31px;} }
+  @media(prefers-reduced-motion:reduce) { .card:first-child,.card:last-child,.weight-card {animation:none!important;} }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brandbar">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-label="Shiv11 monogram">S11</div>
+      <div><div class="brand-name">SHIV11 ENTERPRISE</div><div class="brand-caption">Seller workspace · India</div></div>
+    </div>
+    <div class="brand-context"><strong>AMAZON EASY SHIP</strong><span>Product profitability dashboard</span></div>
+  </header>
+  <div class="hero">
+    <div class="eyebrow">Seller tools · Toys category</div>
+    <h1>Easy Ship Profit Calculator</h1>
+    <p class="sub">Understand your fees, estimate your per-order profit, and make smarter product-pricing decisions.</p>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <div class="product-heading">
+        <button class="reset-icon" id="reset" type="button" aria-label="Reset all fields" title="Reset all fields">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <h2>Product details</h2>
+      </div>
+      <div class="field">
+        <label for="productCost">Product cost (₹)</label>
+        <input id="productCost" type="number" min="0" step="0.01" placeholder="e.g. 100">
+      </div>
+      <div class="field">
+        <label for="packingCost">Packing cost (₹)</label>
+        <input id="packingCost" type="number" min="0" step="0.01" placeholder="e.g. 10">
+      </div>
+      <div class="field">
+        <label for="sellingPrice">Selling price (₹)</label>
+        <input id="sellingPrice" type="number" min="0" step="0.01" placeholder="e.g. 299">
+      </div>
+      <div class="field">
+        <label for="adSpend">Advertising spend per order (₹) <span class="tip" tabindex="0">i<span class="bubble">Optional. Enter the advertising cost you want to allocate to one sale (for example, total campaign spend divided by attributed orders). Leave blank or enter 0 if you do not want to include advertising. It is added as a business cost and deducted from estimated profit; it is not an Amazon selling fee.</span></span></label>
+        <input id="adSpend" type="number" min="0" step="0.01" placeholder="Optional — e.g. 20">
+        <div class="hint">Optional cost per product sold. Leave empty if not applicable.</div>
+      </div>
+      <div class="field">
+        <label for="actualWeight">Packed weight (grams)</label>
+        <input id="actualWeight" type="number" min="0" step="1" placeholder="e.g. 350">
+        <div class="hint">Enter the actual weight of the complete packed parcel in grams.</div>
+      </div>
+      <h2 style="margin-top:22px">Packed parcel dimensions</h2>
+      <div class="layout" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="length">Length (cm)</label><input id="length" type="number" min="0" step="0.1" placeholder="e.g. 20"></div>
+        <div class="field"><label for="width">Width (cm)</label><input id="width" type="number" min="0" step="0.1" placeholder="e.g. 15"></div>
+        <div class="field"><label for="height">Height (cm)</label><input id="height" type="number" min="0" step="0.1" placeholder="e.g. 5"></div>
+      </div>
+      <p class="muted">Use centimetres (cm), not inches. If you measure in inches, convert first: 1 inch = 2.54 cm.</p>
+    </section>
+
+    <section class="card">
+      <h2>Amazon fee breakdown
+        <span class="tip" tabindex="0" aria-label="Fee information">i
+          <span class="bubble">These are the fee rates you supplied. Verify the applicable rate card in Seller Central before listing; Amazon may revise fees or assign a different subcategory.</span>
+        </span>
+      </h2>
+      <div class="result-line"><span>Referral fee <span class="tip" tabindex="0">i<span class="bubble">Toys – Games and Puzzles, Board Games, Adult Games and Building Sets: 0% when item price is ₹1,000 or below; 12.50% when item price is above ₹1,000.</span></span></span><strong id="referral">₹0.00 (0%)</strong></div>
+      <div class="result-line"><span>Closing fee <span class="tip" tabindex="0">i<span class="bubble">Based on your supplied Easy Ship price slabs: ₹0–₹300 = ₹2; ₹301–₹500 = ₹23; ₹501–₹1,000 = ₹48; above ₹1,000 = ₹79.</span></span></span><strong id="closing">₹2.00</strong></div>
+      <div class="result-line"><span>Shipping fee <span class="tip" tabindex="0">i<span class="bubble">Shipping is calculated using the chargeable weight: the higher of actual packed weight and volumetric weight. The applicable slab is selected from that final weight. Your supplied rates: first 500g ₹55; above 500g to 1kg ₹75; above 1kg to 2kg ₹112; each additional kg after 2kg +₹34; each additional kg after 5kg +₹18. Partial additional kg is rounded up. These are user-provided rates, not independently verified live rates.</span></span></span><strong><span id="shipping">₹55.00</span><small id="shippingBasis" class="muted" style="display:block;font-weight:400;margin-top:3px">Based on 0.50 kg chargeable weight</small></strong></div>
+      <div class="result-line"><span>Subtotal of 3 Amazon fees</span><strong id="feeSubtotal">₹57.00</strong></div>
+      <div class="result-line"><span>GST on Amazon fees (18%) <span class="tip" tabindex="0">i<span class="bubble">Estimated at 18% on referral, closing and shipping fees. Confirm the GST treatment on your Amazon settlement/tax invoice.</span></span></span><strong id="gst">₹10.26</strong></div>
+      <div class="result-line total"><span>Total Amazon fees</span><strong id="totalFees">₹67.26</strong></div>
+      <div class="result-line"><span>Product + packing cost</span><strong id="costTotal">₹110.00</strong></div>
+      <div class="result-line"><span>Advertising cost per order</span><strong id="adCostDisplay">₹0.00</strong></div>
+      <div class="profit">
+        <small>Estimated profit per order</small>
+        <strong id="profit" class="positive">₹121.74</strong>
+        <div class="muted" id="margin">Profit margin: 40.72% of selling price</div>
+      </div>
+      <p class="muted" style="margin-top:14px">Estimate only. Advertising is included when entered above. Excludes returns, refunds, discounts, other service charges, income tax and any applicable product-level tax/accounting adjustments.</p>
+    </section>
+  </div>
+  <section class="weight-card">
+    <h2 style="margin:0 0 14px">Package weight calculation</h2>
+    <div class="weight-grid">
+      <div class="weight-metric"><div class="metric-label">Actual weight <span class="tip" tabindex="0">i<span class="bubble">Actual weight of the complete packed parcel, entered in grams. The calculator converts it to kilograms automatically.</span></span></div><strong id="actualDisplay">350 g</strong></div>
+      <div class="weight-metric"><div class="metric-label">Volumetric weight <span class="tip" tabindex="0">i<span class="bubble">Calculated as Length × Width × Height ÷ 5,000. Enter dimensions in centimetres. The 5,000 divisor is an assumption in this calculator; verify Amazon's current rule.</span></span></div><strong id="volumetric">0.300 kg</strong></div>
+      <div class="weight-metric"><div class="metric-label">Chargeable weight <span class="tip" tabindex="0">i<span class="bubble">The higher of actual weight and volumetric weight. It is then assigned to the applicable shipping slab.</span></span></div><strong id="chargeable">0.50 kg</strong></div>
+    </div>
+  </section>
+
+  <div class="note"><strong>Weight and measurement:</strong> Enter packed actual weight in grams and parcel dimensions in centimetres. The calculator converts grams to kilograms automatically. Measure the outer parcel after packing, not just the toy.</div>
+</div>
+<script>
+const ids = ["productCost","packingCost","sellingPrice","adSpend","actualWeight","length","width","height"];
+const val = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+const money = n => "₹" + n.toFixed(2);
+function closingFee(price) {
+  if (price <= 0) return 0;
+  if (price <= 300) return 2;
+  if (price <= 500) return 23;
+  if (price <= 1000) return 48;
+  return 79;
+}
+function shippingFee(kg) {
+  if (kg <= 0.5) return 55;
+  if (kg <= 1) return 75;
+  if (kg <= 2) return 112;
+  if (kg <= 5) return 112 + Math.ceil(kg - 2) * 34;
+  return 112 + 3 * 34 + Math.ceil(kg - 5) * 18;
+}
+function update() {
+  const productCost = val("productCost"), packingCost = val("packingCost"), price = val("sellingPrice"), adSpend = val("adSpend");
+  const actualKg = val("actualWeight") / 1000;
+  const l = val("length"), w = val("width"), h = val("height");
+  const volumeKg = (l * w * h) / 5000;
+  const chargeableKg = Math.max(actualKg, volumeKg);
+  const hasPackageWeight = actualKg > 0 || volumeKg > 0;
+  const chargeableBand = !hasPackageWeight ? 0 : chargeableKg <= 0.5 ? 0.5 : chargeableKg <= 1 ? 1 : chargeableKg <= 2 ? 2 : Math.ceil(chargeableKg);
+  const referralRate = price <= 1000 ? 0 : 0.125;
+  const referral = price * referralRate;
+  const closing = closingFee(price);
+  const shipping = hasPackageWeight ? shippingFee(chargeableKg) : 0;
+  const subtotal = referral + closing + shipping;
+  const gst = subtotal * 0.18;
+  const totalFees = subtotal + gst;
+  const totalCost = productCost + packingCost;
+  const profit = price - totalCost - adSpend - totalFees;
+  document.getElementById("referral").textContent = money(referral) + " (" + (referralRate*100).toFixed(2) + "%)";
+  document.getElementById("closing").textContent = money(closing);
+  document.getElementById("actualDisplay").textContent = val("actualWeight").toFixed(0) + " g";
+  document.getElementById("volumetric").textContent = volumeKg.toFixed(3) + " kg";
+  document.getElementById("chargeable").textContent = hasPackageWeight ? chargeableBand.toFixed(2) + " kg band" : "—";
+  document.getElementById("shippingBasis").textContent = hasPackageWeight ? "Based on " + chargeableBand.toFixed(2) + " kg chargeable weight" : "Enter packed weight or dimensions";
+  document.getElementById("shipping").textContent = money(shipping);
+  document.getElementById("feeSubtotal").textContent = money(subtotal);
+  document.getElementById("gst").textContent = money(gst);
+  document.getElementById("totalFees").textContent = money(totalFees);
+  document.getElementById("costTotal").textContent = money(totalCost);
+  document.getElementById("adCostDisplay").textContent = money(adSpend);
+  const profitEl = document.getElementById("profit");
+  profitEl.textContent = money(profit);
+  profitEl.className = profit >= 0 ? "positive" : "negative";
+  document.getElementById("margin").textContent = "Profit margin: " + (price > 0 ? (profit/price*100).toFixed(2) + "%" : "—") + " of selling price";
+}
+ids.forEach(id => document.getElementById(id).addEventListener("input", update));
+document.getElementById("reset").addEventListener("click", () => {
+  ids.forEach(id => { document.getElementById(id).value = ""; });
+  update();
+});
+update();
+</script>
+</body>
+</html>
